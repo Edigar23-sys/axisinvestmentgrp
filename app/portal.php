@@ -57,7 +57,7 @@ function advisory(string $error): void
         pageHead('Advisory services', 'Work with Axis on investment decisions, business growth, fundraising readiness and market development.');
         ?>
         <section class="section shell sector-grid"><?php foreach (SERVICES as $key => [$name, $description]): ?>
-            <div id="<?= e($key) ?>"><h2><?= e($name) ?></h2><p><?= e($description) ?></p><a class="text-link" href="/advisory?service=<?= e($key) ?>#enquire">Discuss this service</a></div>
+            <div id="<?= e($key) ?>"><?= icon($key) ?><h2><?= e($name) ?></h2><p><?= e($description) ?></p><a class="text-link" href="/advisory?service=<?= e($key) ?>#enquire">Discuss this service</a></div>
         <?php endforeach; ?></section>
         <section class="section tinted" id="enquire"><div class="shell split">
             <div class="intro"><h2>Speak with our team</h2><p>Tell us about your business, the decision you’re facing and how Axis can help.</p><a class="text-link" href="/insights">Read our latest insights</a>

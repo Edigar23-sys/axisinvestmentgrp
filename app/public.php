@@ -16,16 +16,46 @@ const SECTORS = [
     ['Food Security', 'Agricultural development, food processing, value addition and water security.'],
     ['Energy', 'Renewables, solar, rural electrification, energy financing and digital distribution.'],
 ];
-const MAIN_LINKS = [
-    '/about' => 'About', '/advisory' => 'Advisory', '/sectors' => 'Sectors',
-    '/projects' => 'Projects', '/products' => 'Products', '/portfolio' => 'Portfolio', '/insights' => 'Insights',
-];
+const SECTOR_PHOTOS = ['technology.webp', 'finance.webp', 'media.webp', 'publishing.webp', 'mining.webp', 'agriculture.webp', 'solar-infrastructure.jpg'];
+
+function icon(string $name): string
+{
+    $path = match ($name) {
+        'right' => 'M3 12h18m-7-7 7 7-7 7',
+        'left' => 'M21 12H3m7-7-7 7 7 7',
+        'diagonal' => 'M5 19 19 5M5 5h14v14',
+        'down' => 'M12 2v20m-7-7 7 7 7-7',
+        'chevron' => 'm6 9 6 6 6-6',
+        'user' => 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',
+        'investment-advisory' => 'M3 21h18M5 17v-4m6 4V9m6 8v-6M3 9l6-6 5 4 7-5m-5 0h5v5',
+        'business-consulting' => 'M3 21V7l10-4v18M13 9h8v12M1 21h22M7 9h2m-2 4h2m-2 4h2m8-4h1m-1 4h1',
+        'funding-facilitation' => 'M13 3a5 5 0 1 0 0 10 5 5 0 1 0 0-10ZM2 14h5l3 2h5a1.5 1.5 0 0 1 0 3h-5m7-2 4-2a1.6 1.6 0 0 1 1 3l-7 4H9l-5-2H2',
+        'business-development' => 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20ZM4 6.5q8 3 16 0M4 17.5q8-3 16 0',
+    };
+    return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $path . '"/></svg>';
+}
+
+function navGroup(string $name, array $links, string $path): void
+{
+    $current = in_array('/' . explode('/', ltrim($path, '/'))[0], array_keys($links), true);
+    ?>
+    <details class="nav-group<?= $current ? ' current' : '' ?>">
+        <summary><?= e($name) ?><?= icon('chevron') ?></summary>
+        <div class="nav-links">
+        <?php foreach ($links as $url => $label): ?>
+            <a href="<?= e($url) ?>"<?= $path === $url ? ' aria-current="page"' : '' ?>><?= e($label) ?><?= icon('right') ?></a>
+        <?php endforeach; ?>
+        </div>
+    </details>
+    <?php
+}
 
 function button(string $path, string $label, string $style = 'primary', bool $newTab = false): void
 {
     $attributes = $newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
     $hint = $newTab ? '<span class="visually-hidden"> (opens in a new tab)</span>' : '';
-    echo '<a class="button ' . e($style) . '" href="' . e($path) . '"' . $attributes . '>' . e($label) . $hint . '</a>';
+    $arrow = $newTab || str_starts_with($path, '/investors/apply') ? 'diagonal' : 'right';
+    echo '<a class="button ' . e($style) . '" href="' . e($path) . '"' . $attributes . '>' . e($label) . $hint . icon($arrow) . '</a>';
 }
 
 function layout(string $title, callable $content, string $description = 'Axis Investment Group connects capital with Africa’s most promising ventures.', bool $private = false): void
@@ -34,6 +64,8 @@ function layout(string $title, callable $content, string $description = 'Axis In
     $main = $path === '/' ? 'Axis Investment Group | Investing for an Impact' : $title . ' | Axis Investment Group';
     $stylesheet = ($_SERVER['DOCUMENT_ROOT'] ?? '') . '/assets/style.css';
     $styleVersion = is_file($stylesheet) ? filemtime($stylesheet) : false;
+    $siteScript = ($_SERVER['DOCUMENT_ROOT'] ?? '') . '/assets/site.js';
+    $scriptVersion = is_file($siteScript) ? filemtime($siteScript) : false;
     ?>
 <!doctype html>
 <html lang="en">
@@ -46,21 +78,24 @@ function layout(string $title, callable $content, string $description = 'Axis In
     <meta name="theme-color" content="#101b2b">
     <link rel="icon" href="/assets/axis-icon.png" type="image/png">
     <link rel="stylesheet" href="/assets/style.css<?= $styleVersion ? '?v=' . $styleVersion : '' ?>">
-    <script src="/assets/site.js" defer></script>
+    <link rel="preload" as="font" href="/assets/baskervville-latin-400-normal.woff2" type="font/woff2" crossorigin>
+    <script src="/assets/site.js<?= $scriptVersion ? '?v=' . $scriptVersion : '' ?>" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
     <div class="shell header-inner">
         <a class="brand" href="/" aria-label="Axis Investment Group home"><img src="/assets/axis-logo.png" width="580" height="329" alt=""></a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true">☰</span></button>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu <span aria-hidden="true"></span></button>
         <nav id="site-nav" class="main-nav" aria-label="Main navigation">
-            <?php foreach (MAIN_LINKS as $url => $label): ?>
-            <a href="<?= e($url) ?>"<?= $path === $url || str_starts_with($path, $url . '/') ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
-            <?php endforeach; ?>
-            <a class="login-link" href="/investors">Investor login</a>
-            <?php button('/investors/apply', 'Invest Now'); ?>
+            <?php navGroup('Our Firm', ['/about' => 'About Axis', '/about#capital-network' => 'Global capital network', '/portfolio' => 'Our portfolio'], $path); ?>
+            <a href="/advisory"<?= $path === '/advisory' ? ' aria-current="page"' : '' ?>>Advisory</a>
+            <a href="/sectors"<?= $path === '/sectors' ? ' aria-current="page"' : '' ?>>Sectors</a>
+            <?php navGroup('Investments', ['/projects' => 'Browse projects', '/products' => 'Investment products', '/products/sacco' => 'For SACCOs'], $path); ?>
+            <a href="/insights"<?= str_starts_with($path, '/insights') ? ' aria-current="page"' : '' ?>>Insights</a>
+            <a class="login-link" href="/investors"><?= icon('user') ?> Investor Login</a>
         </nav>
+        <?php button('/investors/apply', 'Invest Now'); ?>
     </div>
 </header>
 <main id="main"><?php $content(); ?></main>
@@ -72,7 +107,7 @@ function layout(string $title, callable $content, string $description = 'Axis In
             <div><h2>Invest with Axis</h2><a href="/projects">Browse projects</a><a href="/products">Investment products</a><a href="/products/sacco">For SACCOs</a><a href="/investors">Investor login</a><?php button('/investors/apply', 'Invest Now'); ?></div>
             <div><h2>Contact</h2><a href="mailto:info@axisinvestmentgrp.com">info@axisinvestmentgrp.com</a><a href="tel:+256776494472">+256 776 494 472</a><p class="footer-cities">Kampala | Johannesburg | Lagos | Dubai | London | Hong Kong</p></div>
         </div>
-        <div class="footer-base"><small>&copy; <?= gmdate('Y') ?> Axis Investment Group</small><a href="/privacy">Privacy</a></div>
+        <div class="footer-base"><small>&copy; <?= gmdate('Y') ?> Axis Investment Group</small><a href="/privacy">Privacy</a><a href="#main">Back to top <?= icon('down') ?></a></div>
     </div>
 </footer>
 </body></html>
@@ -81,8 +116,17 @@ function layout(string $title, callable $content, string $description = 'Axis In
 
 function pageHead(string $title, string $intro, string $tag = ''): void
 {
+    $page = explode('/', trim(explode('?', $_SERVER['REQUEST_URI'], 2)[0], '/'))[0];
+    $image = match ($page) {
+        'about' => 'skyline.webp', 'projects' => 'east-africa-port.jpg',
+        'products' => 'city.jpg', 'portfolio' => 'media.webp',
+        'insights' => 'publishing.webp', 'advisory' => 'advisory-meeting.jpg',
+        default => '',
+    };
     ?>
-    <section class="page-head"><div class="shell">
+    <section class="page-head<?= $image ? ' with-photo' : '' ?>">
+        <?php if ($image): ?><img src="/assets/<?= e($image) ?>" alt="" class="head-photo"><?php endif; ?>
+        <div class="shell">
         <?php if ($tag): ?><p class="eyebrow"><?= e($tag) ?></p><?php endif; ?>
         <h1><?= e($title) ?></h1>
         <p class="lead"><?= e($intro) ?></p>
@@ -133,29 +177,70 @@ function home(): void
 {
     $insights = published('insights', '', 3);
     layout('Home', function () use ($insights) { ?>
-    <section class="hero">
+    <section class="hero" aria-label="Axis highlights" aria-roledescription="carousel">
+        <div class="hero-images" aria-hidden="true">
+            <img class="active" src="/assets/skyline.webp" srcset="/assets/skyline-small.webp 1152w, /assets/skyline.webp 1983w" sizes="(max-width: 760px) 1350px, 100vw" alt="" fetchpriority="high">
+            <img src="/assets/solar-infrastructure.jpg" alt="" fetchpriority="low">
+            <img src="/assets/east-africa-port.jpg" alt="" fetchpriority="low">
+        </div>
         <div class="shell hero-inner">
-            <p class="eyebrow">Africa-focused investment & advisory</p>
-            <h1>Investing for<br>an <span>Impact.</span></h1>
-            <p class="hero-copy">Connecting capital with Africa’s most promising ventures.</p>
-            <div class="actions"><?php button('/investors/apply', 'Invest Now'); ?><?php button('/projects', 'Browse Projects', 'outline-light'); ?></div>
+            <div class="hero-stories" aria-live="polite" aria-atomic="true">
+                <div class="story">
+                    <p class="eyebrow">Axis Investment Group</p>
+                    <h1>Investing for<br>an <em>Impact</em><span>.</span></h1>
+                    <p class="hero-copy">Connecting capital with Africa’s most promising ventures.</p>
+                    <div class="actions"><?php button('/investors/apply', 'Invest Now'); button('/projects', 'Browse Projects', 'outline-light'); ?></div>
+                </div>
+                <div class="story" hidden>
+                    <p class="eyebrow">Our sectors</p>
+                    <h2>Powering<br><em>enterprise</em><span>.</span></h2>
+                    <p class="hero-copy">Explore the role of reliable energy in growing African businesses.</p>
+                    <div class="actions"><?php button('/sectors#sector-7', 'Explore Energy'); button('/sectors', 'All Sectors', 'outline-light'); ?></div>
+                </div>
+                <div class="story" hidden>
+                    <p class="eyebrow">Global capital network</p>
+                    <h2>Capital across<br><em>borders</em><span>.</span></h2>
+                    <p class="hero-copy">We bring African businesses and international investors together.</p>
+                    <div class="actions"><?php button('/about#capital-network', 'Our Network'); button('/advisory', 'Advisory', 'outline-light'); ?></div>
+                </div>
+            </div>
+            <div class="hero-bottom">
+                <div class="slide-controls">
+                    <button type="button" aria-label="Previous highlight"><?= icon('left') ?></button>
+                    <button type="button" aria-label="Next highlight"><?= icon('right') ?></button>
+                    <span class="slide-counter" aria-hidden="true"><b>01</b><span class="track"></span>03</span>
+                </div>
+                <a class="jump" href="#services">Scroll to explore <?= icon('down') ?></a>
+            </div>
         </div>
     </section>
-    <section class="section shell split home-services">
-        <div class="intro"><p class="eyebrow">What we do</p><h2>Capital with purpose.<br>Advice with direction.</h2><p>We help African businesses prepare for growth and connect investors with opportunities across seven sectors.</p><a class="text-link" href="/about">Get to know Axis</a></div>
+    <section id="services" class="section shell split home-services">
+        <div class="intro"><p class="eyebrow">What we do</p><h2>Capital with purpose.<br>Advice with <em>direction.</em></h2><p>We help African businesses prepare for growth and connect investors with opportunities across seven sectors.</p><a class="text-link" href="/about">Get to know Axis</a></div>
         <div class="service-list"><?php foreach (SERVICES as $key => [$name, $description]): ?>
-            <a href="/advisory#<?= e($key) ?>"><div><h3><?= e($name) ?></h3><p><?= e($description) ?></p></div><span class="tile-indicator" aria-hidden="true"></span></a>
+            <a href="/advisory#<?= e($key) ?>"><?= icon($key) ?><div><h3><?= e($name) ?></h3><p><?= e($description) ?></p></div><?= icon('diagonal') ?></a>
         <?php endforeach; ?></div>
     </section>
-    <section class="section tinted"><div class="shell">
-        <div class="section-heading"><div><p class="eyebrow">Where we focus</p><h2>Seven sectors for African growth</h2></div><a class="text-link" href="/sectors">Explore all sectors</a></div>
-        <div class="sector-grid focus-grid"><?php foreach (SECTORS as $index => [$name, $description]): ?>
-            <a href="/sectors#sector-<?= $index + 1 ?>"><div><h3><?= e($name) ?></h3><p><?= e($description) ?></p></div><span class="tile-indicator" aria-hidden="true"></span></a>
-        <?php endforeach; ?></div>
+    <section class="section tinted focus"><div class="shell">
+        <div class="section-heading"><div><p class="eyebrow">Where we focus</p><h2>Seven sectors for <em>African growth</em></h2></div><a class="text-link" href="/sectors">Explore all sectors</a></div>
+        <div class="sector-explorer">
+            <div class="sector-photos" aria-hidden="true">
+                <?php foreach (SECTOR_PHOTOS as $index => $photo): ?>
+                    <img class="<?= $index === 0 ? 'active' : '' ?>" loading="lazy" src="/assets/<?= e($photo) ?>" alt="">
+                <?php endforeach; ?>
+            </div>
+            <div class="sector-topics">
+                <?php foreach (SECTORS as $index => [$name, $description]): ?>
+                <details name="focus"<?= $index === 0 ? ' open' : '' ?>>
+                    <summary><?= e($name) ?><span aria-hidden="true"></span></summary>
+                    <div><p><?= e($description) ?></p><a class="text-link" href="/sectors#sector-<?= $index + 1 ?>">Explore sector</a></div>
+                </details>
+                <?php endforeach; ?>
+            </div>
+        </div>
     </div></section>
     <section class="section shell network-feature">
         <div class="split network-summary">
-            <div class="intro"><p class="eyebrow">Global capital network</p><h2>Connecting Africa with the world’s capital markets</h2><p>We seek to bring international investors, development finance institutions and local capital pools into conversations about African growth.</p><a class="text-link" href="/about#capital-network">Explore our capital network</a></div>
+            <div class="intro"><p class="eyebrow">Global capital network</p><h2>Connecting Africa with the world’s <em>capital markets</em></h2><p>We seek to bring international investors, development finance institutions and local capital pools into conversations about African growth.</p><a class="text-link" href="/about#capital-network">Explore our capital network</a></div>
             <?php capitalNetworkPhoto(); ?>
         </div>
         <div class="network-links">
@@ -210,7 +295,7 @@ function sectors(): void
         ?><section class="section shell sectors-section">
             <img class="editorial-photo sector-banner" src="/assets/solar-infrastructure.jpg" width="1200" height="800" alt="Engineers walking between rows of solar panels in a green landscape" decoding="async">
             <div class="sector-grid sectors-directory"><?php foreach (SECTORS as $index => [$name, $description]): ?>
-                <div id="sector-<?= $index + 1 ?>"><h2><?= e($name) ?></h2><p><?= e($description) ?></p><a class="text-link" href="/projects?category=<?= rawurlencode($name) ?>">Browse related projects</a></div>
+                <div id="sector-<?= $index + 1 ?>"><div class="sector-picture"><img loading="lazy" src="/assets/<?= e(SECTOR_PHOTOS[$index]) ?>" width="504" height="504" alt=""></div><h2><?= e($name) ?></h2><p><?= e($description) ?></p><a class="text-link" href="/projects?category=<?= rawurlencode($name) ?>">Browse related projects</a></div>
             <?php endforeach; ?></div>
         </section><?php
     });
@@ -233,7 +318,7 @@ function listing(string $kind): void
     layout($title, function () use ($kind, $title, $introductions, $categories, $category, $items, $hasNext, $page) {
         pageHead($title, $introductions[$kind]);
         ?>
-        <section class="section shell">
+        <section class="section shell listings">
             <?php if ($categories): ?><form class="filter" method="get"><label for="category">Filter by <?= $kind === 'projects' ? 'sector' : 'category' ?></label><select id="category" name="category"><option value="">All</option><?php foreach ($categories as $option): ?><option<?= $category === $option ? ' selected' : '' ?>><?= e($option) ?></option><?php endforeach; ?></select><button class="button outline" type="submit">Apply</button></form><?php endif; ?>
             <?php if ($kind === 'products' && $page === 1 && ($category === '' || $category === 'SACCOs')): ?>
                 <div class="feature-card">
@@ -254,8 +339,18 @@ function listing(string $kind): void
                     </details>
                 <?php endforeach; ?></div>
             <?php elseif ($items): cards($items, $kind); ?>
-            <?php else: ?>
-                <div class="empty surface"><h2><?= $category ? 'No listings in this category yet' : 'No published listings yet' ?></h2><?php if ($kind === 'projects' || $kind === 'products'): ?><p>You can still tell us what you’re looking for.</p><a class="text-link" href="/investors/apply">Register your interest</a><?php endif; ?></div>
+            <?php elseif ($kind !== 'products' || $page > 1 || !in_array($category, ['', 'SACCOs'], true)): ?>
+                <div class="empty surface">
+                    <?php if ($category || $page > 1): ?>
+                        <h2>No listings found</h2><a class="text-link" href="/<?= e($kind) ?>">View all <?= e(strtolower($title)) ?></a>
+                    <?php elseif ($kind === 'insights'): ?>
+                        <h2>What would you like to explore?</h2><p>While we prepare our next publication, explore our work across seven sectors.</p><a class="text-link" href="/sectors">Explore sectors</a>
+                    <?php elseif ($kind === 'portfolio'): ?>
+                        <h2>Meet Axis</h2><p>We’re preparing our brand profiles. Learn about the group behind them.</p><a class="text-link" href="/about">About Axis</a>
+                    <?php else: ?>
+                        <h2>Tell us what you’re looking for</h2><p>There are no public project listings at the moment. Share your priorities with our investment team.</p><a class="text-link" href="/investors/apply">Register your interest</a>
+                    <?php endif; ?>
+                </div>
             <?php endif; ?>
             <?php if ($page > 1 || $hasNext): ?>
                 <nav class="actions" aria-label="Listing pages">
